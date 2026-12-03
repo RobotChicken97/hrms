@@ -136,3 +136,8 @@ Please read our [Logo and Trademark Policy](TRADEMARK_POLICY.md).
 	</a>
 </div>
 
+## AmelaStock fork notes
+
+The `amelastock-v16` branch carries the AmelaStock branding, theme and staff app changes on HRMS v16. The AmelaStock server stack manifest pins the fork commit.
+
+- In the staff app (`/hrms`), Salary, Expenses and Advances are hidden from the bottom tabs, home shortcuts and request panel. Their route modules remain unregistered. Direct links to these screens redirect to Home.

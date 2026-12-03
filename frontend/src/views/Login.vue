@@ -1,28 +1,28 @@
 <template>
 	<ion-page>
-		<ion-content class="ion-padding">
+		<ion-content class="ion-padding surface-page">
 			<div
 				v-if="resetPassword.showDialog"
-				class="flex h-screen w-screen flex-col bg-white"
+				class="surface-page flex h-screen w-screen flex-col"
 			>
 				<header class="flex items-center justify-between px-6 py-4">
-					<div class="text-lg font-semibold text-gray-900">
+					<div class="text-lg font-semibold hrms-text">
 						{{ __("Reset Password") }}
 					</div>
 					<button
 						type="button"
-						class="text-sm text-gray-600 hover:text-gray-900 underline"
+						class="text-sm underline hrms-text-muted hover:hrms-text"
 						@click="resetPassword.showDialog = false"
 					>
 						{{ __("Back to Login") }}
 					</button>
 				</header>
 				<div class="flex flex-1 flex-col items-center justify-center px-8 text-center">
-					<p class="text-gray-700">
+					<p class="hrms-text">
 						{{ __("Your password has expired. Please reset your password to continue") }}
 					</p>
 					<a
-						class="mt-6 inline-flex items-center justify-center gap-2 transition-colors focus:outline-none text-white bg-gray-900 hover:bg-gray-800 active:bg-gray-700 focus-visible:ring focus-visible:ring-gray-400 h-9 text-base px-4 rounded"
+						class="hrms-primary-button mt-6 inline-flex h-9 items-center justify-center gap-2 rounded px-4 text-base transition-colors focus:outline-none focus-visible:ring focus-visible:ring-gray-400"
 						:href="resetPassword.link"
 						target="_blank"
 					>
@@ -31,66 +31,74 @@
 				</div>
 			</div>
 
-			<div v-else class="flex h-screen w-screen flex-col justify-center bg-white">
-				<div class="flex flex-col mx-auto gap-3 items-center">
-					<FrappeHRLogo class="h-8 w-8" />
-					<div class="text-3xl font-semibold text-gray-900 text-center">
-						{{ __("Login to Frappe HR") }}
+			<div v-else class="surface-page flex min-h-screen w-screen flex-col justify-center px-2 py-8">
+				<div class="mx-auto w-full max-w-sm px-4 sm:w-96">
+					<div class="flex flex-col items-center gap-3">
+						<BrandWordmark
+							:subtitle="BRAND_CONFIG.description"
+							icon-class="h-14 w-14 shrink-0 rounded-[1.6rem] object-contain"
+							title-class="text-3xl font-semibold text-center tracking-tight hrms-text"
+							subtitle-class="text-xs font-semibold uppercase tracking-[0.3em] hrms-text-muted text-center"
+						/>
+						<p class="text-center text-sm hrms-text-muted">
+							{{ __("Sign in to manage attendance, leave and requests.") }}
+						</p>
+					</div>
+
+					<div class="surface-card mx-auto mt-8 w-full rounded-[1.5rem] px-6 py-7 shadow-xl">
+						<form v-if="!user_pass_login_disabled.data" class="flex flex-col space-y-4" @submit.prevent="submit">
+							<Input
+								:label="__('Email')"
+								:placeholder="__('johndoe@mail.com')"
+								v-model="email"
+								type="text"
+								autocomplete="username"
+							/>
+							<Input
+								:label="__('Password')"
+								type="password"
+								placeholder="••••••"
+								v-model="password"
+								autocomplete="current-password"
+							/>
+							<ErrorMessage :message="errorMessage" />
+							<Button
+								:loading="session.login.loading"
+								variant="solid"
+								class="!mt-6 disabled:bg-gray-700 disabled:text-white hrms-primary-button"
+							>
+								{{ __("Login") }}
+							</Button>
+							<div class="text-center mt-4">
+								<router-link
+									:to="{ name: 'ForgotPassword', query: email ? { email } : {} }"
+									class="text-sm underline hrms-text-muted hover:hrms-text"
+								>
+									{{ __("Forgot Password?") }}
+								</router-link>
+							</div>
+						</form>
+
+						<template v-if="authProviders.data?.length">
+							<div v-if="!user_pass_login_disabled.data" class="my-4 text-center text-sm hrms-text-muted">or</div>
+							<div class="space-y-4">
+								<a
+									v-for="provider in authProviders.data"
+									:key="provider.name"
+									class="surface-soft flex h-10 items-center justify-center gap-2 rounded-xl p-2 text-base transition-colors focus:outline-none hrms-text hover:opacity-90 focus-visible:ring focus-visible:ring-gray-400"
+									:href="provider.auth_url"
+								>
+									<img class="h-4 w-4" :src="provider.icon" :alt="provider.provider_name" />
+									<span>Login with {{ provider.provider_name }}</span>
+								</a>
+							</div>
+						</template>
+
+						<div v-else-if="user_pass_login_disabled.data" class="py-8 text-center hrms-text-muted">{{ __("No login methods are available. Please contact your administrator.") }}</div>
 					</div>
 				</div>
-
-				<div class="mx-auto mt-10 w-full px-8 sm:w-96">
-					<form v-if="!user_pass_login_disabled.data" class="flex flex-col space-y-4" @submit.prevent="submit">
-						<Input
-							:label="__('Email')"
-							:placeholder="__('johndoe@mail.com')"
-							v-model="email"
-							type="text"
-							autocomplete="username"
-						/>
-						<Input
-							:label="__('Password')"
-							type="password"
-							placeholder="••••••"
-							v-model="password"
-							autocomplete="current-password"
-						/>
-						<ErrorMessage :message="errorMessage" />
-						<Button
-							:loading="session.login.loading"
-							variant="solid"
-							class="disabled:bg-gray-700 disabled:text-white !mt-6"
-						>
-							{{ __("Login") }}
-						</Button>
-						<div class="text-center mt-4">
-							<router-link
-								:to="{ name: 'ForgotPassword', query: email ? { email } : {} }"
-								class="text-sm text-gray-600 hover:text-gray-900 underline"
-							>
-								{{ __("Forgot Password?") }}
-							</router-link>
-						</div>
-					</form>
-
-					<template v-if="authProviders.data?.length">
-						<div v-if="!user_pass_login_disabled.data" class="text-center text-sm text-gray-600 my-4">or</div>
-						<div class="space-y-4">
-							<a
-								v-for="provider in authProviders.data"
-								:key="provider.name"
-								class="flex items-center justify-center gap-2 transition-colors focus:outline-none text-gray-800 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 focus-visible:ring focus-visible:ring-gray-400 h-7 text-base p-2 rounded"
-								:href="provider.auth_url"
-							>
-								<img class="h-4 w-4" :src="provider.icon" :alt="provider.provider_name" />
-								<span>Login with {{ provider.provider_name }}</span>
-							</a>
-						</div>
-					</template>
-
-					<div v-else-if="user_pass_login_disabled.data" class="text-center text-gray-600 py-8">{{ __("No login methods are available. Please contact your administrator.") }}</div>
-				</div>
 			</div>
+
 			<Dialog v-model="otp.showDialog">
 				<template #body-title>
 					<h2 class="text-lg font-bold">{{ __("OTP Verification") }}</h2>
@@ -112,7 +120,7 @@
 						<Button
 							:loading="session.otp.loading"
 							variant="solid"
-							class="disabled:bg-gray-700 disabled:text-white !mt-6"
+							class="!mt-6 disabled:bg-gray-700 disabled:text-white hrms-primary-button"
 						>
 							{{ __("Verify") }}
 						</Button>
@@ -128,7 +136,8 @@ import { IonPage, IonContent } from "@ionic/vue"
 import { inject, reactive, ref } from "vue"
 import { Input, Button, ErrorMessage, Dialog, createResource } from "frappe-ui"
 
-import FrappeHRLogo from "@/components/icons/FrappeHRLogo.vue"
+import BrandWordmark from "@/components/BrandWordmark.vue"
+import { BRAND_CONFIG } from "@brand"
 
 const email = ref(null)
 const password = ref(null)
