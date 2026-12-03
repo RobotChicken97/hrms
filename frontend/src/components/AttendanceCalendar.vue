@@ -34,9 +34,12 @@
 				<div v-for="index in firstOfMonth.endOf('M').get('D')">
 					<div
 						class="h-8 w-8 flex rounded-full mx-auto"
-						:class="getEventOnDate(index) && colorMap[getEventOnDate(index)]"
+						:class="colorMap[getEventOnDate(index)]"
 					>
-						<span class="text-sm font-medium m-auto hrms-text">
+						<span
+							class="text-sm font-medium m-auto"
+							:class="colorMap[getEventOnDate(index)] ? 'text-[color:var(--hrms-text-on-light)]' : 'hrms-text'"
+						>
 							{{ index }}
 						</span>
 					</div>

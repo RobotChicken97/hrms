@@ -11,7 +11,8 @@ http://ionicframework.com/docs/theming/ */
 	--hrms-background: #f6f8fc;
 	--hrms-surface: #ffffff;
 	--hrms-surface-muted: #eef2ff;
-	--hrms-text: #0f172a;
+	--hrms-text-on-light: #0f172a;
+	--hrms-text: var(--hrms-text-on-light);
 	--hrms-text-muted: #64748b;
 	--hrms-border: #d8e0ef;
 	--ion-background-color: var(--hrms-background);

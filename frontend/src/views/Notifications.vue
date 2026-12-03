@@ -143,10 +143,9 @@ function markAsRead(name) {
 }
 
 function getItemRoute(item) {
-	return {
-		name: `${item.reference_document_type.replace(/\s+/g, "")}DetailView`,
-		params: { id: item.reference_document_name },
-	}
+	const { reference_document_type: doctype, reference_document_name: id } = item
+	const name = doctype && `${doctype.replace(/\s+/g, "")}DetailView`
+	return id && name && router.hasRoute(name) ? { name, params: { id } } : { name: "Home" }
 }
 
 onMounted(() => {
