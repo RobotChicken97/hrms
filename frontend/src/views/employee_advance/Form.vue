@@ -18,7 +18,7 @@
 <script setup>
 import { IonPage, IonContent } from "@ionic/vue"
 import { createResource } from "frappe-ui"
-import { ref, inject, watch } from "vue"
+import { ref, inject, provide, watch } from "vue"
 
 import FormView from "@/components/FormView.vue"
 import { useCurrencyConversion } from "@/composables/useCurrencyConversion"
@@ -31,6 +31,8 @@ const props = defineProps({
 		required: false,
 	},
 })
+
+provide("deferLinkSearch", !props.id)
 
 // object to store form data
 const employeeAdvance = ref({

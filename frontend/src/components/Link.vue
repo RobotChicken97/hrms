@@ -4,16 +4,18 @@
 		size="sm"
 		v-model="value"
 		:placeholder="__('Select {0}', [__(doctype)])"
-		:options="options.data || []"
+		:options="options.data || selectedOption"
 		:class="disabled ? 'pointer-events-none' : ''"
 		:disabled="disabled"
+		@click="startSearch"
+		@focusin="startSearch"
 		@update:query="handleQueryUpdate"
 	/>
 </template>
 
 <script setup>
 import { createResource, Autocomplete, debounce } from "frappe-ui"
-import { ref, computed, watch } from "vue"
+import { ref, computed, watch, inject } from "vue"
 
 const props = defineProps({
 	doctype: {
@@ -39,6 +41,9 @@ const emit = defineEmits(["update:modelValue"])
 
 const autocompleteRef = ref(null)
 const searchText = ref("")
+const deferSearch = inject("deferLinkSearch", false)
+let searchStarted = !deferSearch
+const selectedOption = computed(() => deferSearch && props.modelValue ? [props.modelValue] : [])
 
 const value = computed({
 	get: () => props.modelValue,
@@ -81,6 +86,7 @@ const options = createResource({
 })
 
 const reloadOptions = (searchTextVal) => {
+	if (!searchStarted) return
 	options.update({
 		params: {
 			txt: searchTextVal,
@@ -89,6 +95,12 @@ const reloadOptions = (searchTextVal) => {
 		},
 	})
 	options.reload()
+}
+
+function startSearch() {
+	if (searchStarted || props.disabled) return
+	searchStarted = true
+	reloadOptions(searchText.value)
 }
 
 const handleQueryUpdate = debounce((newQuery) => {
