@@ -1,8 +1,8 @@
 <template>
-	<div class="flex flex-col w-full gap-5" v-if="calendarEvents.data">
+	<div class="flex flex-col w-full gap-5">
 		<div class="text-lg font-bold hrms-text">{{ __("Attendance Calendar") }}</div>
 
-		<div class="surface-card flex flex-col gap-6 rounded-[1.5rem] px-3.5 py-6">
+		<div class="surface-card flex flex-col gap-6 rounded-[1.5rem] px-3.5 py-6" :aria-busy="!calendarEvents">
 			<!-- Month Change -->
 			<div class="flex flex-row justify-between items-center px-4">
 				<Button
@@ -60,7 +60,7 @@
 						<span class="text-sm font-medium leading-5 hrms-text-muted"> {{ __(status) }} </span>
 					</div>
 					<span class="text-base font-semibold leading-6 mx-auto hrms-text">
-						{{ summary[status] || 0 }}
+						{{ calendarEvents ? summary[status] || 0 : "" }}
 					</span>
 				</div>
 			</div>
@@ -69,12 +69,14 @@
 </template>
 
 <script setup>
-import { computed, inject, ref, watch } from "vue"
+import { computed, inject, ref, shallowRef, watch } from "vue"
 import { createResource } from "frappe-ui"
 
 const dayjs = inject("$dayjs")
 const __ = inject("$translate")
 const firstOfMonth = ref(dayjs().date(1).startOf("D"))
+const selectedMonth = shallowRef(null)
+const calendarEvents = computed(() => selectedMonth.value?.data)
 
 const colorMap = {
 	Present: "bg-green-300",
@@ -91,7 +93,7 @@ const summaryStatuses = ["Present", "Half Day", "Absent", "On Leave", "Holiday"]
 const summary = computed(() => {
 	const summary = {}
 
-	for (const status of Object.values(calendarEvents.data)) {
+	for (const status of Object.values(calendarEvents.value || {})) {
 		let updatedStatus = status === "Work From Home" ? "Present" : status
 		if (updatedStatus in summary) {
 			summary[updatedStatus] += 1
@@ -103,15 +105,8 @@ const summary = computed(() => {
 	return summary
 })
 
-watch(
-	() => firstOfMonth.value,
-	() => {
-		calendarEvents.fetch()
-	}
-)
-
 const getEventOnDate = (date) => {
-	return calendarEvents.data[firstOfMonth.value.date(date).format("YYYY-MM-DD")]
+	return calendarEvents.value?.[firstOfMonth.value.date(date).format("YYYY-MM-DD")]
 }
 
 function getDateLabel(day) {
@@ -132,16 +127,19 @@ const DAYS = [
 	getFirstLetter(__("Saturday")),
 ]
 
-//resources
-const calendarEvents = createResource({
-	url: "hrms.api.get_attendance_calendar_events",
-	auto: true,
-	cache: "hrms:attendance_calendar_events",
-	makeParams() {
-		return {
-			from_date: firstOfMonth.value.format("YYYY-MM-DD"),
-			to_date: firstOfMonth.value.endOf("M").format("YYYY-MM-DD"),
-		}
+watch(
+	firstOfMonth,
+	(month) => {
+		const fromDate = month.format("YYYY-MM-DD")
+		// Only the selected month's resource can supply dates or counts to the calendar.
+		const resource = createResource({
+			url: "hrms.api.get_attendance_calendar_events",
+			cache: ["hrms:attendance_calendar_events", fromDate],
+			params: { from_date: fromDate, to_date: month.endOf("M").format("YYYY-MM-DD") },
+		})
+		selectedMonth.value = resource
+		if (!resource.loading) resource.fetch()
 	},
-})
+	{ immediate: true }
+)
 </script>

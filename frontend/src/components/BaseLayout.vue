@@ -15,6 +15,7 @@
 						<div class="flex flex-row items-center gap-3 ms-auto">
 							<router-link
 								:to="{ name: 'Notifications' }"
+								:aria-label="__('Notifications')"
 								v-slot="{ navigate }"
 								class="flex flex-col items-center"
 							>
@@ -61,6 +62,7 @@ import BrandWordmark from "@/components/BrandWordmark.vue"
 import { BRAND_CONFIG } from "@brand"
 
 const user = inject("$user")
+const __ = inject("$translate")
 
 const props = defineProps({
 	pageTitle: {

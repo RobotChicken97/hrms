@@ -22,7 +22,10 @@ export const notifications = createListResource({
 	],
 	auto: false,
 	cache: "hrms:notifications",
-	orderBy: "creation desc",
+	orderBy: "creation desc, name desc",
+	transform(rows) {
+		return Array.from(new Map(rows.map((row) => [String(row.name), row])).values())
+	},
 	onSuccess() {
 		unreadNotificationsCount.reload()
 	},

@@ -118,9 +118,18 @@ def get_unread_notifications_count() -> int:
 
 
 @frappe.whitelist(methods=["POST"])
-def mark_notification_as_read(name: str | int) -> str | int:
-	filters = {"name": name, "to_user": frappe.session.user}
-	if not name or not frappe.db.exists("PWA Notification", filters):
+def mark_notification_as_read(name=None) -> str | int:
+	# Keep the parameter untyped so Frappe does not coerce it before validation.
+	notification_id = name
+	if isinstance(name, str) and name.isascii() and name.isdecimal():
+		digits = name.lstrip("0")
+		notification_id = int(digits) if 0 < len(digits) <= 19 else 0
+	# The autoincrement name column is a signed BIGINT.
+	if type(notification_id) is not int or not 0 < notification_id < 2**63:
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+
+	filters = {"name": notification_id, "to_user": frappe.session.user}
+	if not frappe.db.exists("PWA Notification", filters):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
 	frappe.db.set_value("PWA Notification", filters, "read", 1, update_modified=False)

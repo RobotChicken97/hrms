@@ -8,12 +8,13 @@
 					>
 						<div class="flex flex-row items-center">
 							<Button
-								icon="chevron-left"
-								:label="__('Back')"
 								variant="ghost"
 								class="!ps-0"
 								@click="router.back()"
-							/>
+							>
+								<FeatherIcon name="chevron-left" class="h-5 w-5" aria-hidden="true" />
+								<span class="sr-only">{{ __("Back") }}</span>
+							</Button>
 							<h2 class="text-xl font-semibold hrms-text">{{ __("Notifications") }} </h2>
 						</div>
 					</header>
@@ -69,6 +70,7 @@
 							>
 								<EmployeeAvatar :userID="item.from_user" size="lg" />
 								<div class="flex flex-col gap-0.5 grow ms-3">
+									<span class="sr-only">{{ item.read ? __("Read") : __("Unread") }}</span>
 									<div
 										class="text-sm leading-5 font-normal hrms-text"
 										v-html="item.message"
@@ -79,7 +81,7 @@
 								</div>
 							</router-link>
 						</div>
-						<div v-if="notifications.data?.length > visibleLimit" class="flex">
+						<div v-if="notifications.originalData?.length > visibleLimit" class="flex">
 							<Button
 								variant="outline"
 								class="ms-auto"
@@ -154,8 +156,8 @@ onMounted(() => {
 })
 
 function loadMore() {
-	// The list already holds the first row of the next page.
-	notifications.start = notifications.data.length
+	// Advance by the fetched rows, including any overlaps removed by the list transform.
+	notifications.start = notifications.originalData.length
 	notifications.pageLength = pageLength
 	notifications.list.fetch(null, {
 		onSuccess() {
