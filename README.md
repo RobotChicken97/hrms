@@ -138,6 +138,13 @@ Please read our [Logo and Trademark Policy](TRADEMARK_POLICY.md).
 
 ## AmelaStock fork notes
 
-The `amelastock-v16` branch carries the AmelaStock branding, theme and staff app changes on HRMS v16. The AmelaStock server stack manifest pins the fork commit.
+The `amelastock-v16` branch carries AmelaStock changes on HRMS v16.60.2 (`81ab63c79fcb`). The AmelaStock server stack manifest pins the fork commit. Everything not listed here matches stock.
 
-- In the staff app (`/hrms`), Salary, Expenses and Advances are hidden from the bottom tabs, home shortcuts and request panel. Their route modules remain unregistered. Direct links to these screens redirect to Home.
+- **Branding and theme.** App title "AmelaStock HR", logo, PWA manifest and icons, colours and light/dark theme in the staff app (`/hrms`).
+- **Screens.** Salary, Expenses and Advances are shown as in stock. Their stock lookups that a plain Employee may not read (Account, Currency, Mode of Payment) return 403 as in stock; no permissions are widened.
+- **Notifications inbox.** Opening one notification marks only that row read for its recipient (`hrms/api/__init__.py` `mark_notification_as_read`); the inbox keeps paging and live updates (`frontend/src/data/notifications.js`, `frontend/src/socket.js`).
+- **Logout.** Logout clears the HR data saved on the device and turns off push for that user (`frontend/src/data/session.js`).
+- **Push off means no relay calls.** The relay URL is sent to the app only when push is enabled with credentials (`hrms/www/hrms.py`); the service worker skips Firebase without configuration (`frontend/public/sw.js`).
+- **Stock v16 bug fixes, to drop when upstream fixes them:**
+  - Claim History rendered blank with `ReferenceError: __ is not defined` (`frontend/src/views/expense_claim/List.vue`).
+  - HR Login left an Employee-only Website User on the sign-in form, because native login answers `No App` for them (`frontend/src/data/session.js`).
