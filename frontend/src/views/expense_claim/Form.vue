@@ -50,7 +50,7 @@
 <script setup>
 import { IonPage, IonContent } from "@ionic/vue"
 import { createResource } from "frappe-ui"
-import { computed, ref, watch, inject, provide } from "vue"
+import { computed, ref, watch, inject } from "vue"
 
 import FormView from "@/components/FormView.vue"
 import ExpensesTable from "@/components/ExpensesTable.vue"
@@ -77,8 +77,6 @@ const props = defineProps({
 		required: false,
 	},
 })
-
-provide("deferLinkSearch", !props.id)
 
 const tabs = [
 	{ name: "Expenses", lastField: "taxes" },
