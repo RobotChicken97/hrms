@@ -69,13 +69,15 @@
 </template>
 
 <script setup>
-import { computed, inject, ref, shallowRef, watch } from "vue"
+import { computed, inject, onUnmounted, ref, shallowRef, watch } from "vue"
 import { createResource } from "frappe-ui"
+import { liveResources } from "@/socket"
 
 const dayjs = inject("$dayjs")
 const __ = inject("$translate")
 const firstOfMonth = ref(dayjs().date(1).startOf("D"))
 const selectedMonth = shallowRef(null)
+const refreshKey = "hrms:attendance_calendar_events"
 const calendarEvents = computed(() => selectedMonth.value?.data)
 
 const colorMap = {
@@ -137,8 +139,12 @@ watch(
 			params: { from_date: fromDate, to_date: month.endOf("M").format("YYYY-MM-DD") },
 		})
 		selectedMonth.value = resource
+		liveResources[refreshKey] = resource
 		resource.fetch()
 	},
 	{ immediate: true }
 )
+onUnmounted(() => {
+	if (liveResources[refreshKey] === selectedMonth.value) delete liveResources[refreshKey]
+})
 </script>

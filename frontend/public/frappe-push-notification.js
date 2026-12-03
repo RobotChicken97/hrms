@@ -61,6 +61,9 @@ class FrappePushNotification {
 		this.serviceWorkerRegistration = serviceWorkerRegistration
 		const config = await this.fetchWebConfig()
 		this.messaging = getMessaging(initializeApp(config))
+		// Firebase's deleteToken uses this registration even after a page reload,
+		// when getToken has yet to run in this page.
+		this.messaging.swRegistration = serviceWorkerRegistration
 		this.onMessage(this.onMessageHandler)
 		this.initialized = true
 	}
@@ -211,29 +214,32 @@ class FrappePushNotification {
 	 * @returns {Promise<void>}
 	 */
 	async disableNotification() {
-		if (this.token == null) {
-			// try to fetch token from local storage
-			this.token = localStorage.getItem(`firebase_token_${this.projectName}`)
-			if (this.token == null || this.token === "") {
-				return
+		const tokenKey = `firebase_token_${this.projectName}`
+		const token = this.token || localStorage.getItem(tokenKey)
+		const registration =
+			this.serviceWorkerRegistration ??
+			(await navigator.serviceWorker?.getRegistration("/assets/hrms/frontend/sw.js"))
+
+		if (token) {
+			if (registration && !this.messaging && FrappePushNotification.relayServerBaseURL) {
+				await this.initialize(registration)
 			}
+			const subscription = this.messaging
+				? null
+				: await registration?.pushManager?.getSubscription()
+			const unsubscribed = this.messaging
+				? await deleteToken(this.messaging)
+				: await subscription?.unsubscribe()
+			if (unsubscribed === false) throw new Error("Failed to remove the browser push subscription")
+
+			await this.unregisterTokenHandler(token)
+			localStorage.removeItem(tokenKey)
+			this.token = null
 		}
-		// delete old token from firebase
-		try {
-			await deleteToken(this.messaging)
-		} catch (e) {
-			console.error("Failed to delete token from firebase")
-			console.error(e)
+
+		for (const notification of (await registration?.getNotifications?.()) ?? []) {
+			notification.close()
 		}
-		try {
-			await this.unregisterTokenHandler(this.token)
-		} catch {
-			console.error("Failed to unsubscribe from push notification")
-			console.error(e)
-		}
-		// remove token
-		localStorage.removeItem(`firebase_token_${this.projectName}`)
-		this.token = null
 	}
 
 	/**
@@ -267,26 +273,13 @@ class FrappePushNotification {
 	 * Unregister Token Handler
 	 *
 	 * @param {string} token - FCM token returned by `enableNotification` method
-	 * @returns {promise<boolean>}
+	 * @returns {Promise<void>}
 	 */
 	async unregisterTokenHandler(token) {
-		try {
-			let response = await fetch(
-				"/api/method/frappe.push_notification.unsubscribe?fcm_token=" +
-					token +
-					"&project_name=" +
-					this.projectName,
-				{
-					method: "GET",
-					headers: {
-						"Content-Type": "application/json",
-					},
-				}
-			)
-			return response.status === 200
-		} catch (e) {
-			console.error(e)
-			return false
+		const params = new URLSearchParams({ fcm_token: token, project_name: this.projectName })
+		const response = await fetch(`/api/method/frappe.push_notification.unsubscribe?${params}`)
+		if (!response.ok || !(await response.json()).message?.success) {
+			throw new Error("Failed to unsubscribe from push notification")
 		}
 	}
 }

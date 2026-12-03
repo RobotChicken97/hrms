@@ -1,10 +1,23 @@
 import { computed, reactive } from "vue"
-import { createResource, call } from "frappe-ui"
+import { call, frappeRequest, toast } from "frappe-ui"
+import { clear } from "idb-keyval"
 import { deleteLocal } from "frappe-ui/src/resources/local"
 import { getCacheKey } from "frappe-ui/src/resources/resources"
 import { userResource } from "./user"
 import { employeeResource } from "./employee"
 import router from "@/router"
+import { __ } from "@/plugins/translationsPlugin"
+
+const pendingResources = new Set()
+let logoutPromise
+
+export function fetchSessionResource(options) {
+	const request = frappeRequest(options)
+	pendingResources.add(request)
+	const onSettled = () => pendingResources.delete(request)
+	request.then(onSettled, onSettled)
+	return request
+}
 
 export async function clearLegacyEmployeeCache() {
 	try {
@@ -36,6 +49,31 @@ function handleLogin(response) {
 	}
 }
 
+async function logout() {
+	try {
+		if (sessionUser()) {
+			// The relay removes the token for the authenticated user.
+			await window.frappePushNotification?.disableNotification()
+			await call("logout")
+		}
+
+		// Frappe UI saves resource responses as they settle. Clear after those writes.
+		await Promise.allSettled(pendingResources)
+		if (typeof indexedDB !== "undefined") await clear()
+
+		userResource.reset()
+		employeeResource.reset()
+		session.user = sessionUser()
+		window.location.replace(router.resolve({ name: "Login" }).href)
+	} catch (error) {
+		toast({
+			title: __("Could not complete logout"),
+			text: error.message,
+			icon: "alert-circle",
+		})
+	}
+}
+
 export const session = reactive({
 	login: async (email, password) => {
 		const response = await call("login", { usr: email, pwd: password })
@@ -47,19 +85,12 @@ export const session = reactive({
 		handleLogin(response)
 		return response
 	},
-	logout: createResource({
-		url: "logout",
-		async onSuccess() {
-			userResource.reset()
-			employeeResource.reset()
-
-			await clearLegacyEmployeeCache()
-
-			session.user = sessionUser()
-			router.replace({ name: "Login" })
-			window.location.reload()
+	logout: {
+		submit() {
+			logoutPromise ??= logout().finally(() => (logoutPromise = undefined))
+			return logoutPromise
 		},
-	}),
+	},
 	user: sessionUser(),
 	isLoggedIn: computed(() => !!session.user),
 })

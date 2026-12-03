@@ -3,6 +3,8 @@ import { io } from "socket.io-client"
 import { getCachedListResource } from "frappe-ui/src/resources/listResource"
 import { getCachedResource } from "frappe-ui/src/resources/resources"
 
+export const liveResources = {}
+
 export function initSocket() {
 	let host = window.location.hostname
 	let siteName = window.site_name
@@ -18,6 +20,7 @@ export function initSocket() {
 	socket.on("hrms:refetch_resource", (data) => {
 		if (data.cache_key) {
 			let resource =
+				liveResources[data.cache_key] ||
 				getCachedResource(data.cache_key) ||
 				getCachedListResource(data.cache_key)
 

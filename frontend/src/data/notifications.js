@@ -1,4 +1,5 @@
 import { createResource, createListResource } from "frappe-ui"
+import { liveResources } from "@/socket"
 import { userResource } from "./user"
 
 export const unreadNotificationsCount = createResource({
@@ -29,6 +30,8 @@ export const notifications = createListResource({
 		unreadNotificationsCount.reload()
 	},
 })
+
+liveResources["hrms:notifications"] = notifications
 
 export const arePushNotificationsEnabled = createResource({
 	url: "hrms.api.are_push_notifications_enabled",

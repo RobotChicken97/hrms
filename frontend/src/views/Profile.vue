@@ -95,7 +95,7 @@
 						</div>
 
 						<Button
-							@click="logout"
+							@click="session.logout.submit()"
 							variant="outline"
 							theme="red"
 							class="w-full shadow py-4 mt-5"
@@ -143,7 +143,6 @@ import { useRouter } from "vue-router"
 import { IonPage, IonContent } from "@ionic/vue"
 import { FeatherIcon, createDocumentResource, createResource, toast } from "frappe-ui"
 
-import { showErrorAlert } from "@/utils/dialogs"
 import { formatCurrency } from "@/utils/formatters"
 
 import ProfileInfoModal from "@/components/ProfileInfoModal.vue"
@@ -271,18 +270,6 @@ const getFieldValue = (fieldname) => {
 	}
 	return employeeDoc.doc[fieldname]
 }
-
-const logout = async () => {
-	try {
-		await session.logout.submit()
-	} catch (e) {
-		const msg = __("An error occurred while attempting to log out!")
-		console.error(msg, e)
-		showErrorAlert(msg)
-	}
-}
-
-
 
 onMounted(() => {
 	socket.emit("doctype_subscribe", DOCTYPE)

@@ -16,7 +16,7 @@ import EmptyState from "@/components/EmptyState.vue"
 
 import { IonicVue } from "@ionic/vue"
 
-import { clearLegacyEmployeeCache, session } from "@/data/session"
+import { clearLegacyEmployeeCache, fetchSessionResource, session } from "@/data/session"
 import { userResource } from "@/data/user"
 import { employeeResource } from "@/data/employee"
 
@@ -39,7 +39,7 @@ initializeTheme()
 const app = createApp(App)
 const socket = initSocket()
 
-setConfig("resourceFetcher", frappeRequest)
+setConfig("resourceFetcher", fetchSessionResource)
 app.use(resourcesPlugin)
 app.use(translationsPlugin)
 
