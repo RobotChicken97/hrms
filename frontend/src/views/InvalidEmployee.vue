@@ -15,13 +15,8 @@
 							},
 						],
 					}"
-					v-model="showDialog"
-					@close="
-						() => {
-							session.logout.submit()
-							showDialog = false
-						}
-					"
+					:model-value="true"
+					@close="session.logout.submit()"
 				/>
 			</div>
 		</ion-content>
@@ -30,9 +25,8 @@
 
 <script setup>
 import { IonPage, IonContent } from "@ionic/vue"
-import { inject, ref } from "vue"
+import { inject } from "vue"
 import { Dialog } from "frappe-ui"
 
 const session = inject("$session")
-const showDialog = ref(true)
 </script>

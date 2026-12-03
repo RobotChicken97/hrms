@@ -85,7 +85,7 @@
 							<Button
 								variant="outline"
 								class="ms-auto"
-								@click="loadMore"
+								@click="loadMoreNotifications"
 								:loading="notifications.list.loading"
 								:disabled="markAllAsRead.loading"
 							>
@@ -105,21 +105,22 @@ import { IonContent, IonPage } from "@ionic/vue"
 import { useRouter } from "vue-router"
 import { createResource, FeatherIcon } from "frappe-ui"
 
-import { computed, inject, onMounted, ref } from "vue"
+import { computed, inject, onMounted } from "vue"
 import EmployeeAvatar from "@/components/EmployeeAvatar.vue"
 import EmptyState from "@/components/EmptyState.vue"
 
 import {
 	unreadNotificationsCount,
 	notifications,
+	visibleLimit,
+	loadMoreNotifications,
+	refreshNotifications,
 	arePushNotificationsEnabled,
 } from "@/data/notifications"
 
 const dayjs = inject("$dayjs")
 const router = useRouter()
 const __ = inject("$translate")
-const pageLength = 10
-const visibleLimit = ref(pageLength)
 
 const allowPushNotifications = computed(
 	() =>
@@ -129,9 +130,7 @@ const allowPushNotifications = computed(
 
 const markAllAsRead = createResource({
 	url: "hrms.api.mark_all_notifications_as_read",
-	onSuccess() {
-		notifications.reload()
-	},
+	onSuccess: () => refreshNotifications(),
 })
 
 const markAsRead = createResource({
@@ -149,20 +148,5 @@ function getItemRoute(item) {
 	return id && name && router.hasRoute(name) ? { name, params: { id } } : { name: "Home" }
 }
 
-onMounted(() => {
-	notifications.start = 0
-	notifications.pageLength = pageLength + 1
-	notifications.fetch()
-})
-
-async function loadMore() {
-	const nextLimit = visibleLimit.value + pageLength
-	// Overlap can consume the lookahead row. Fetch until there is another unique row or the list ends.
-	while (notifications.data.length <= nextLimit && notifications.hasNextPage) {
-		notifications.start = notifications.originalData.length
-		notifications.pageLength = pageLength
-		await notifications.list.fetch()
-	}
-	visibleLimit.value = nextLimit
-}
+onMounted(() => refreshNotifications(true))
 </script>

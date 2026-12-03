@@ -1,4 +1,5 @@
 import frappe
+from frappe import sbool
 from frappe.boot import load_translations
 from frappe.utils.jinja_globals import is_rtl
 
@@ -27,7 +28,7 @@ def get_boot():
 		{
 			"site_name": frappe.local.site,
 			"socketio_port": frappe.conf.get("socketio_port") or 9000,
-			"push_relay_server_url": frappe.conf.get("push_relay_server_url") or "",
+			"push_relay_server_url": get_push_relay_url(),
 			"default_route": get_default_route(),
 		}
 	)
@@ -37,6 +38,21 @@ def get_boot():
 	load_translations(bootinfo)
 
 	return bootinfo
+
+
+def get_push_relay_url():
+	url = frappe.conf.get("push_relay_server_url")
+	if not url:
+		return ""
+
+	try:
+		settings = frappe.get_cached_doc("Push Notification Settings")
+	except frappe.DoesNotExistError:
+		return ""
+
+	if sbool(settings.enable_push_notification_relay) and settings.api_key and settings.api_secret:
+		return url
+	return ""
 
 
 def get_default_route():
