@@ -134,11 +134,10 @@ watch(
 		// Only the selected month's resource can supply dates or counts to the calendar.
 		const resource = createResource({
 			url: "hrms.api.get_attendance_calendar_events",
-			cache: ["hrms:attendance_calendar_events", fromDate],
 			params: { from_date: fromDate, to_date: month.endOf("M").format("YYYY-MM-DD") },
 		})
 		selectedMonth.value = resource
-		if (!resource.loading) resource.fetch()
+		resource.fetch()
 	},
 	{ immediate: true }
 )

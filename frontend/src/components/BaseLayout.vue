@@ -30,6 +30,7 @@
 							</router-link>
 							<router-link
 								:to="{ name: 'Profile' }"
+								:aria-label="__('Profile')"
 								class="flex flex-col items-center"
 							>
 								<Avatar

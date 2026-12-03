@@ -81,7 +81,7 @@
 								</div>
 							</router-link>
 						</div>
-						<div v-if="notifications.originalData?.length > visibleLimit" class="flex">
+						<div v-if="notifications.data?.length > visibleLimit" class="flex">
 							<Button
 								variant="outline"
 								class="ms-auto"
@@ -155,14 +155,14 @@ onMounted(() => {
 	notifications.fetch()
 })
 
-function loadMore() {
-	// Advance by the fetched rows, including any overlaps removed by the list transform.
-	notifications.start = notifications.originalData.length
-	notifications.pageLength = pageLength
-	notifications.list.fetch(null, {
-		onSuccess() {
-			visibleLimit.value += pageLength
-		},
-	})
+async function loadMore() {
+	const nextLimit = visibleLimit.value + pageLength
+	// Overlap can consume the lookahead row. Fetch until there is another unique row or the list ends.
+	while (notifications.data.length <= nextLimit && notifications.hasNextPage) {
+		notifications.start = notifications.originalData.length
+		notifications.pageLength = pageLength
+		await notifications.list.fetch()
+	}
+	visibleLimit.value = nextLimit
 }
 </script>
