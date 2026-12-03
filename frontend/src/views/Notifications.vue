@@ -8,12 +8,12 @@
 					>
 						<div class="flex flex-row items-center">
 							<Button
+								icon="chevron-left"
+								:label="__('Back')"
 								variant="ghost"
 								class="!ps-0"
 								@click="router.back()"
-							>
-								<FeatherIcon name="chevron-left" class="h-5 w-5" />
-							</Button>
+							/>
 							<h2 class="text-xl font-semibold hrms-text">{{ __("Notifications") }} </h2>
 						</div>
 					</header>
@@ -42,6 +42,7 @@
 									variant="outline"
 									@click="markAllAsRead.submit"
 									:loading="markAllAsRead.loading"
+									:disabled="notifications.list.loading"
 								>
 									<template #prefix>
 										<FeatherIcon name="check-circle" class="w-4" />
@@ -59,12 +60,12 @@
 								:class="[
 									'flex flex-row items-start p-4 justify-between border-b before:mt-3',
 									`before:content-[''] before:me-2 before:shrink-0 before:w-1.5 before:h-1.5 before:rounded-full`,
-									item.read ? 'hrms-border' : 'before:bg-[var(--hrms-brand-blue)] hrms-border',
+									item.read ? 'hrms-border' : 'before:bg-[var(--ion-color-primary)] hrms-border',
 								]"
-								v-for="item in notifications.data"
+								v-for="item in notifications.data.slice(0, visibleLimit)"
 								:key="item.name"
 								:to="getItemRoute(item)"
-								@click="markAsRead(item.name)"
+								@click="item.read || markAsRead.submit({ name: item.name })"
 							>
 								<EmployeeAvatar :userID="item.from_user" size="lg" />
 								<div class="flex flex-col gap-0.5 grow ms-3">
@@ -77,18 +78,19 @@
 									</div>
 								</div>
 							</router-link>
-							
 						</div>
-						<div v-if="notifications.data?.length && notifications.hasNextPage" class="flex">
+						<div v-if="notifications.data?.length > visibleLimit" class="flex">
 							<Button
 								variant="outline"
 								class="ms-auto"
 								@click="loadMore"
+								:loading="notifications.list.loading"
+								:disabled="markAllAsRead.loading"
 							>
 								{{ __('Load more') }}
 							</Button>
 						</div>
-						<EmptyState v-else-if="!notifications.data" :message="__('You have no notifications')" />
+						<EmptyState v-if="notifications.data?.length === 0" :message="__('You have no notifications')" />
 					</div>
 				</div>
 			</div>
@@ -114,9 +116,8 @@ import {
 const dayjs = inject("$dayjs")
 const router = useRouter()
 const __ = inject("$translate")
-const currentStart = ref(0)
 const pageLength = 10
-
+const visibleLimit = ref(pageLength)
 
 const allowPushNotifications = computed(
 	() =>
@@ -131,16 +132,14 @@ const markAllAsRead = createResource({
 	},
 })
 
-function markAsRead(name) {
-	notifications.setValue.submit(
-		{ name, read: 1 },
-		{
-			onSuccess: () => {
-				unreadNotificationsCount.reload()
-			},
-		}
-	)
-}
+const markAsRead = createResource({
+	url: "hrms.api.mark_notification_as_read",
+	onSuccess(name) {
+		const row = notifications.getRow(name)
+		if (row) row.read = 1
+		unreadNotificationsCount.reload()
+	},
+})
 
 function getItemRoute(item) {
 	const { reference_document_type: doctype, reference_document_name: id } = item
@@ -149,15 +148,19 @@ function getItemRoute(item) {
 }
 
 onMounted(() => {
-	notifications.start = 0,
-	notifications.pageLength = 10,
+	notifications.start = 0
+	notifications.pageLength = pageLength + 1
 	notifications.fetch()
 })
 
 function loadMore() {
-	currentStart.value += pageLength
-	notifications.start = currentStart.value
+	// The list already holds the first row of the next page.
+	notifications.start = notifications.data.length
 	notifications.pageLength = pageLength
-	notifications.list.fetch()
+	notifications.list.fetch(null, {
+		onSuccess() {
+			visibleLimit.value += pageLength
+		},
+	})
 }
 </script>

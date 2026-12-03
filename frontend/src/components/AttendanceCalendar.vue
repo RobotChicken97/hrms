@@ -7,6 +7,7 @@
 			<div class="flex flex-row justify-between items-center px-4">
 				<Button
 					icon="chevron-left"
+					:label="__('Previous month')"
 					variant="ghost"
 					class="hrms-text-muted"
 					@click="firstOfMonth = firstOfMonth.subtract(1, 'M')"
@@ -16,6 +17,7 @@
 				</span>
 				<Button
 					icon="chevron-right"
+					:label="__('Next month')"
 					variant="ghost"
 					class="hrms-text-muted"
 					@click="firstOfMonth = firstOfMonth.add(1, 'M')"
@@ -39,9 +41,11 @@
 						<span
 							class="text-sm font-medium m-auto"
 							:class="colorMap[getEventOnDate(index)] ? 'text-[color:var(--hrms-text-on-light)]' : 'hrms-text'"
+							aria-hidden="true"
 						>
 							{{ index }}
 						</span>
+						<span class="sr-only">{{ getDateLabel(index) }}</span>
 					</div>
 				</div>
 			</div>
@@ -49,10 +53,10 @@
 			<hr class="hrms-border" />
 
 			<!-- Summary -->
-			<div class="grid grid-cols-4 mx-2">
+			<div class="grid grid-cols-3 gap-3 mx-2">
 				<div v-for="status in summaryStatuses" class="flex flex-col gap-1">
 					<div class="flex flex-row gap-1 items-center">
-						<span class="rounded full h-3 w-3" :class="colorMap[status]" />
+						<span class="rounded-full h-3 w-3 shrink-0" :class="colorMap[status]" />
 						<span class="text-sm font-medium leading-5 hrms-text-muted"> {{ __(status) }} </span>
 					</div>
 					<span class="text-base font-semibold leading-6 mx-auto hrms-text">
@@ -81,8 +85,8 @@ const colorMap = {
 	Holiday: "bg-gray-300",
 }
 
-// __("Present"), __("Half Day"), __("Absent"), __("On Leave"), __("Work From Home")
-const summaryStatuses = ["Present", "Half Day", "Absent", "On Leave"]
+// __("Present"), __("Half Day"), __("Absent"), __("On Leave"), __("Work From Home"), __("Holiday")
+const summaryStatuses = ["Present", "Half Day", "Absent", "On Leave", "Holiday"]
 
 const summary = computed(() => {
 	const summary = {}
@@ -108,6 +112,12 @@ watch(
 
 const getEventOnDate = (date) => {
 	return calendarEvents.data[firstOfMonth.value.date(date).format("YYYY-MM-DD")]
+}
+
+function getDateLabel(day) {
+	const date = firstOfMonth.value.date(day).format("D MMMM")
+	const status = getEventOnDate(day)
+	return status ? __("{0}, {1}", [date, __(status)]) : date
 }
 
 const getFirstLetter = (s) => Array.from(s.trim())[0] // Unicode

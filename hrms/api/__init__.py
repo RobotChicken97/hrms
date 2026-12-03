@@ -118,6 +118,16 @@ def get_unread_notifications_count() -> int:
 
 
 @frappe.whitelist(methods=["POST"])
+def mark_notification_as_read(name: str | int) -> str | int:
+	filters = {"name": name, "to_user": frappe.session.user}
+	if not name or not frappe.db.exists("PWA Notification", filters):
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+
+	frappe.db.set_value("PWA Notification", filters, "read", 1, update_modified=False)
+	return name
+
+
+@frappe.whitelist(methods=["POST"])
 def mark_all_notifications_as_read() -> None:
 	frappe.db.set_value(
 		"PWA Notification",
