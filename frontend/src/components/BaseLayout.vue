@@ -34,6 +34,7 @@
 								class="flex flex-col items-center"
 							>
 								<Avatar
+									v-if="user.data"
 									:image="user.data.user_image"
 									:label="user.data.first_name"
 									size="xl"

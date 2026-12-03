@@ -21,7 +21,6 @@ export const notifications = createListResource({
 		"reference_document_name",
 	],
 	auto: false,
-	cache: "hrms:notifications",
 	orderBy: "creation desc, name desc",
 	transform(rows) {
 		return Array.from(new Map(rows.map((row) => [String(row.name), row])).values())

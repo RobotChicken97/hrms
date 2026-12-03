@@ -21,13 +21,13 @@
 					<div class="flex flex-col items-center mt-5 p-4">
 						<!-- Profile Image -->
 						<img
-							v-if="user.data.user_image"
+							v-if="user.data?.user_image"
 							class="h-24 w-24 rounded-full object-cover"
 							:src="user.data.user_image"
 							:alt="user.data.first_name"
 						/>
 						<div
-							v-else
+							v-else-if="user.data"
 							class="surface-soft flex h-24 w-24 items-center justify-center rounded-full object-cover uppercase hrms-text-muted"
 						>
 							{{ user.data.first_name[0] }}

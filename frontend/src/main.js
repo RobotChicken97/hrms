@@ -16,7 +16,7 @@ import EmptyState from "@/components/EmptyState.vue"
 
 import { IonicVue } from "@ionic/vue"
 
-import { session } from "@/data/session"
+import { clearLegacyEmployeeCache, session } from "@/data/session"
 import { userResource } from "@/data/user"
 import { employeeResource } from "@/data/employee"
 
@@ -108,7 +108,7 @@ router.isReady().then(async () => {
 		})
 	}
 
-	await translationsPlugin.isReady();
+	await Promise.all([translationsPlugin.isReady(), clearLegacyEmployeeCache()])
 
 	const boot = window.frappe?.boot
 	if (boot?.lang) document.documentElement.lang = boot.lang

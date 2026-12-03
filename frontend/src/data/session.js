@@ -1,8 +1,21 @@
 import { computed, reactive } from "vue"
 import { createResource, call } from "frappe-ui"
+import { deleteLocal } from "frappe-ui/src/resources/local"
+import { getCacheKey } from "frappe-ui/src/resources/resources"
 import { userResource } from "./user"
 import { employeeResource } from "./employee"
 import router from "@/router"
+
+export async function clearLegacyEmployeeCache() {
+	try {
+		await Promise.all([
+			deleteLocal(getCacheKey("hrms:attendance_calendar_events")),
+			deleteLocal(getCacheKey("hrms:notifications")),
+		])
+	} catch (error) {
+		console.warn("Failed to clear legacy HRMS attendance and notification data", error)
+	}
+}
 
 export function sessionUser() {
 	let cookies = new URLSearchParams(document.cookie.split("; ").join("&"))
@@ -36,9 +49,11 @@ export const session = reactive({
 	},
 	logout: createResource({
 		url: "logout",
-		onSuccess() {
+		async onSuccess() {
 			userResource.reset()
 			employeeResource.reset()
+
+			await clearLegacyEmployeeCache()
 
 			session.user = sessionUser()
 			router.replace({ name: "Login" })
