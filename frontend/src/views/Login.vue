@@ -41,7 +41,7 @@
 							subtitle-class="text-xs font-semibold uppercase tracking-[0.3em] hrms-text-muted text-center"
 						/>
 						<p class="text-center text-sm hrms-text-muted">
-							{{ __("Sign in to manage attendance, leave and requests.") }}
+							{{ __("Sign in to manage attendance, leave, salary, and requests.") }}
 						</p>
 					</div>
 
