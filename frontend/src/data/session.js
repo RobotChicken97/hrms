@@ -39,8 +39,9 @@ export function sessionUser() {
 	return _sessionUser
 }
 
-function handleLogin() {
-	// Frappe sets the user cookie only after login is complete.
+function handleLogin(response) {
+	if (response.message !== "Logged In" && response.message !== "No App") return
+
 	const user = sessionUser()
 	if (!user) return
 
@@ -79,12 +80,12 @@ async function logout() {
 export const session = reactive({
 	login: async (email, password) => {
 		const response = await call("login", { usr: email, pwd: password })
-		handleLogin()
+		handleLogin(response)
 		return response
 	},
 	otp: async (tmp_id, otp) => {
 		const response = await call("login", { tmp_id, otp })
-		handleLogin()
+		handleLogin(response)
 		return response
 	},
 	logout: {
