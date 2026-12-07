@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 768" width="768" height="768" role="img" aria-label="HR">
+  <!-- amela-app-hr.svg unchanged, on the white tile (radius-md, space-2 padding) for app lists drawn on light or dark. -->
+  <rect width="768" height="768" rx="164.57" fill="#ffffff"/>
+  <g transform="translate(109.71 109.71) scale(0.7143)">
+    <path id="top" d="M72.0 417.1L333.6 106.3L205.6 463.1Z" fill="#ee2d3d"/>
+    <path id="right" d="M364.0 73.5L691.4 311.4L323.6 193.6Z" fill="#23436f"/>
+    <path id="bottom" d="M579.7 287.8L693.6 334.9L431.8 679.9Z" fill="#ee2d3d"/>
+    <path id="left" d="M86.3 441.3L459.9 571.9L402.6 698.2Z" fill="#23436f"/>
+    <path d="M383 301a42 42 0 1 0 0 84 42 42 0 1 0 0-84Z M306 450v-9c0-32 20-52 50-53 15 9 39 9 54 0 30 1 50 21 50 53v9a6 6 0 0 1-6 6H312a6 6 0 0 1-6-6Z" fill="#23436f"/>
+  </g>
+</svg>
